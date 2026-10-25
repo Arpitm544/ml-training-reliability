@@ -1,0 +1,7 @@
+id: "06"
+name: broken_checkpoint_resume
+title: Training Cannot Resume Correctly
+difficulty: medium
+acceptance_criteria:
+  - Resumed training weights match uninterrupted training within 1e-6
+  - Restores epoch, optimizer moments, LR scheduler, and RNG state

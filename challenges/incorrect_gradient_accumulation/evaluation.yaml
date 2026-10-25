@@ -1,0 +1,7 @@
+id: "10"
+name: incorrect_gradient_accumulation
+title: Incorrect Gradient Accumulation
+difficulty: easy
+acceptance_criteria:
+  - Accumulated parameter updates match full-batch update within 1e-6
+  - Mean loss returned equals full-batch cross-entropy loss within 1e-6

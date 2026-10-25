@@ -1,0 +1,8 @@
+id: "08"
+name: incorrect_attention_masking
+title: Incorrect Attention Masking
+difficulty: medium
+acceptance_criteria:
+  - Upper-triangular attention weights are strictly 0.0
+  - Each query's attention weights sum to 1.0 within 1e-6
+  - Prefix outputs are invariant to perturbations in future tokens

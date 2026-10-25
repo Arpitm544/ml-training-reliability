@@ -1,0 +1,8 @@
+id: "04"
+name: memory_inefficiency
+title: Excessive Memory Consumption
+difficulty: medium
+acceptance_criteria:
+  - Zero autograd-attached tensors retained in loss history
+  - Evaluation executes without building an autograd graph
+  - Gradients are released with set_to_none=True after optimizer steps

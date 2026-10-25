@@ -1,0 +1,53 @@
+experiment:
+  name: mnist_baseline
+  seed: 42
+  output_dir: experiments
+
+model:
+  name: cnn
+  num_classes: 10
+  in_channels: 1
+  dropout: 0.1
+
+dataset:
+  name: mnist
+  batch_size: 64
+  val_split: 0.1
+  num_workers: 0
+  data_dir: data
+  allow_download: true
+  max_train_samples: null
+  max_val_samples: null
+  max_test_samples: null
+
+training:
+  epochs: 3
+  learning_rate: 0.001
+  optimizer: adam
+  weight_decay: 0.0
+  scheduler: cosine
+  early_stopping_patience: 5
+  checkpoint_dir: experiments/mnist_baseline/checkpoints
+  device: auto
+
+diagnostics:
+  detect_nan: true
+  monitor_gradients: true
+  exploding_grad_threshold: 100.0
+  vanishing_grad_threshold: 1.0e-7
+  dead_neuron_threshold: 0.95
+  overflow_threshold: 1.0e4
+
+optimization:
+  gradient_clipping: 1.0
+  gradient_accumulation_steps: 1
+  mixed_precision: false
+  activation_checkpointing: false
+  set_to_none: true
+
+recovery:
+  enabled: true
+  max_retries: 3
+  lr_decay_factor: 0.5
+  enable_clipping_on_retry: true
+  clip_value: 1.0

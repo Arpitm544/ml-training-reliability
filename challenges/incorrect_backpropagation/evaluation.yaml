@@ -1,0 +1,7 @@
+id: "03"
+name: incorrect_backpropagation
+title: Incorrect Backpropagation
+difficulty: medium
+acceptance_criteria:
+  - Input, weight, and bias gradients match central finite-difference gradients within 1e-6
+  - Gradients match torch.nn.functional.linear autograd within 1e-12 in float64

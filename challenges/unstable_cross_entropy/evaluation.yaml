@@ -1,0 +1,7 @@
+id: "09"
+name: unstable_cross_entropy
+title: Unstable Cross-Entropy Loss
+difficulty: easy
+acceptance_criteria:
+  - Finite losses and gradients for extreme logits (magnitude >= 1000)
+  - Matches torch.nn.functional.cross_entropy within 1e-6

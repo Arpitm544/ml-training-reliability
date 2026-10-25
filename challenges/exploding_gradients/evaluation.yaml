@@ -1,0 +1,8 @@
+id: "02"
+name: exploding_gradients
+title: Exploding Gradients
+difficulty: easy
+acceptance_criteria:
+  - All losses and weights remain finite across 30 training steps
+  - Final loss is strictly lower than initial loss
+  - Gradient norms remain bounded

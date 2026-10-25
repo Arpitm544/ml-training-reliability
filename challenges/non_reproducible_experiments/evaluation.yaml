@@ -1,0 +1,7 @@
+id: "07"
+name: non_reproducible_experiments
+title: Non-Reproducible Experiments
+difficulty: easy
+acceptance_criteria:
+  - Repeated runs with identical seed produce identical loss trajectories
+  - Final model parameters match within 1e-7
