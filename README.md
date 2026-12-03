@@ -77,43 +77,55 @@ Each challenge includes `problem.md`, `broken.py`, `solution.py`, `evaluation.ya
 - **Automatic Recovery**: Maintains a healthy rollback checkpoint (`safe.pt`), restores model/optimizer/scheduler/RNG state on confirmed failure, applies progressive LR decay and gradient clipping, and enforces retry limits without silently hiding failures.
 - **Benchmarking**: Tracks epoch time, throughput (`samples/s`), inference latency (`ms/batch`), peak RSS/device memory, model size, and generates Markdown tables + Matplotlib charts in `reports/`.
 
-## Installation
+## Setup
 
-```bash
+Use Python 3.11 and run from the repository root. The first training runs
+download their datasets. Gradient validation uses small local tensors.
+
+```sh
 python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-pip install -e . --no-build-isolation --no-deps
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
+mltrain --help
 ```
 
-## CLI Usage (`mltrain`)
+## Reproduce the results
 
-```bash
-# Train a model from YAML config
-mltrain train --config configs/baseline.yaml
+### Validate the gradients and engineering challenges
 
-# Diagnose unstable training without masking the failure
-mltrain diagnose --config configs/unstable_training.yaml
-
-# Validate custom mathematical components via finite differences
+```sh
 mltrain validate --component all
-
-# Benchmark optimized config vs baseline
-mltrain benchmark --config configs/optimized_training.yaml --baseline configs/baseline.yaml
-
-# Run a single engineering challenge or all 10 challenges
-mltrain challenge --name broken_optimizer
 mltrain challenge --all
-
-# Resume training from a checkpoint
-mltrain resume --checkpoint experiments/mnist_baseline/checkpoints/latest.pt
-
-# Reproduce an existing experiment and verify numerical tolerances
-mltrain reproduce --experiment unstable_training_demo
-
-# Generate Markdown & Matplotlib report for an experiment
-mltrain report --experiment mnist_baseline
 ```
+
+Compare the maximum absolute errors with the table below. Each challenge
+passes when it detects the broken implementation and verifies its fix.
+
+### Compare baseline and optimized MNIST training
+
+```sh
+mltrain benchmark --config configs/optimized_training.yaml --baseline configs/baseline.yaml --report-dir reports/local
+```
+
+Open `reports/local/benchmark_comparison.md` and
+`reports/local/benchmark_comparison.png`. The configurations select the device
+automatically. The published comparison used Apple M2's MPS device. Compare
+accuracy and throughput together. The published optimized run had slightly
+higher throughput and lower accuracy.
+
+### Trigger a numerical failure and replay the recovery
+
+```sh
+mltrain diagnose --config configs/unstable_training.yaml
+mltrain train --config configs/unstable_training.yaml
+mltrain reproduce --experiment unstable_training_demo
+```
+
+The diagnostic run disables recovery so you can see the failure. Training with
+the same YAML enables checkpoint rollback. The replay uses the artifacts the
+training step just wrote. Compare the failure and recovery with the published
+[Covertype report](reports/unstable_training_demo_report.md).
 
 ## Verified Results (Apple M2 Air — MPS & CPU)
 
