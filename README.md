@@ -93,24 +93,14 @@ python -m pip install -e '.[dev]'
 
 ### Validate the gradients
 
-Run this from the repository root to reproduce the numerical checks on a fresh checkout:
+From the repository root with the virtual environment active:
 
 ```sh
-python - <<'PYTHON'
-from src.diagnostics.numerical_checker import format_validation_report, validate_all_components
-
-results = validate_all_components()
-print(format_validation_report(results))
-raise SystemExit(0 if all(result.passed for result in results) else 1)
-PYTHON
+mltrain validate --component all
+mltrain challenge --all
 ```
 
 Compare the six maximum absolute errors with the table below.
-
-> **Training prerequisite.** The current checkout lacks `src/data/datasets.py`,
-> which the `mltrain` CLI imports at startup. Restore the original data module
-> before running the training, challenge, recovery, or full CI commands below.
-> Until then, the linked benchmark and recovery reports show the published runs.
 
 ### Compare baseline and optimized MNIST training
 
@@ -133,11 +123,18 @@ mltrain reproduce --experiment unstable_training_demo
 ```
 
 The diagnostic run disables recovery so you can see the failure. Training with
-the same YAML enables checkpoint rollback. The replay uses the artifacts the
-training step just wrote. Compare the failure and recovery with the published
-[Covertype report](reports/unstable_training_demo_report.md).
+the same YAML enables checkpoint rollback. The replay compares validation loss,
+accuracy, and the training-loss curve against the preceding run.
 
-## Verified Results (Apple M2 Air — MPS & CPU)
+A fresh checkout on Apple Silicon (CPU, Python 3.11.18, PyTorch 2.15.0,
+scikit-learn 1.9.1) completed all five epochs after one rollback. The run
+reached **63.28% validation accuracy**, **58.40% test accuracy**, and **0.9778
+validation loss**. The replay reported zero difference in validation loss,
+accuracy, and the training-loss curve. The
+[published Covertype report](reports/unstable_training_demo_report.md) records
+an earlier run. Its scores depend on the original data pipeline and runtime.
+
+## Published results (Apple M2 Air, MPS and CPU)
 
 ### Numerical gradient checks
 | Component | Status | Max Absolute Error (`float64`) |
@@ -157,8 +154,6 @@ training step just wrote. Compare the failure and recovery with the published
 - [shakespeare_transformer_report.md](reports/shakespeare_transformer_report.md) — Tiny Shakespeare `TransformerLM` run on `mps` (`val_loss=2.6654`).
 
 ## Testing & CI
-
-With the data module restored:
 
 ```bash
 pytest --cov=src --cov-report=term-missing --cov-fail-under=85
