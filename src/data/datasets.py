@@ -58,6 +58,11 @@ class DatasetBundle:
     test_loader: DataLoader
     validation: dict
     tokenizer: CharTokenizer | None = None
+    is_synthetic: bool = False
+
+    @property
+    def batch_size(self):
+        return self.train_loader.batch_size
 
     @property
     def train_samples(self):
@@ -72,6 +77,12 @@ class DatasetBundle:
         return len(self.test_loader.dataset)
 
 
+def _mnist_transform(image):
+    from torchvision.transforms.functional import to_tensor
+
+    return normalize_image_tensor(to_tensor(image))
+
+
 def _mnist(data_dir, allow_download, synthetic, val_split, seed):
     if synthetic:
         rng = torch.Generator().manual_seed(seed)
@@ -82,13 +93,9 @@ def _mnist(data_dir, allow_download, synthetic, val_split, seed):
         ]
     else:
         from torchvision.datasets import MNIST
-        from torchvision.transforms import ToTensor
 
-        def transform(image):
-            return normalize_image_tensor(ToTensor()(image), 0.1307, 0.3081)
-
-        data = MNIST(data_dir, train=True, download=allow_download, transform=transform)
-        test = MNIST(data_dir, train=False, download=allow_download, transform=transform)
+        data = MNIST(data_dir, train=True, download=allow_download, transform=_mnist_transform)
+        test = MNIST(data_dir, train=False, download=allow_download, transform=_mnist_transform)
     train_indices, val_indices = deterministic_split_indices(len(data), val_split, seed)
     return Subset(data, train_indices), Subset(data, val_indices), test
 
@@ -191,7 +198,7 @@ def load_dataset(name, batch_size=64, val_split=0.1, seed=42, data_dir="data",
     )
     if not validation["passed"]:
         raise ValueError("; ".join(validation["errors"]))
-    return DatasetBundle(display, task, classes, *loaders, validation, tokenizer)
+    return DatasetBundle(display, task, classes, *loaders, validation, tokenizer, synthetic)
 
 
 def format_dataset_summary(bundle):

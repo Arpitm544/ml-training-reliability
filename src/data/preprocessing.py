@@ -5,7 +5,7 @@ import numpy as np
 import torch
 
 
-def normalize_image_tensor(tensor, mean, std):
+def normalize_image_tensor(tensor, mean=0.1307, std=0.3081):
     if std <= 0:
         raise ValueError("Image standard deviation must be positive")
     return (tensor - mean) / std
