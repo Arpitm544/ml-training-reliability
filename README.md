@@ -87,20 +87,30 @@ python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e '.[dev]'
-mltrain --help
 ```
 
 ## Reproduce the results
 
-### Validate the gradients and engineering challenges
+### Validate the gradients
+
+Run this from the repository root to reproduce the numerical checks on a fresh checkout:
 
 ```sh
-mltrain validate --component all
-mltrain challenge --all
+python - <<'PYTHON'
+from src.diagnostics.numerical_checker import format_validation_report, validate_all_components
+
+results = validate_all_components()
+print(format_validation_report(results))
+raise SystemExit(0 if all(result.passed for result in results) else 1)
+PYTHON
 ```
 
-Compare the maximum absolute errors with the table below. Each challenge
-passes when it detects the broken implementation and verifies its fix.
+Compare the six maximum absolute errors with the table below.
+
+> **Training prerequisite.** The current checkout lacks `src/data/datasets.py`,
+> which the `mltrain` CLI imports at startup. Restore the original data module
+> before running the training, challenge, recovery, or full CI commands below.
+> Until then, the linked benchmark and recovery reports show the published runs.
 
 ### Compare baseline and optimized MNIST training
 
@@ -129,7 +139,7 @@ training step just wrote. Compare the failure and recovery with the published
 
 ## Verified Results (Apple M2 Air — MPS & CPU)
 
-### Numerical Gradient Checks (`mltrain validate --component all`)
+### Numerical gradient checks
 | Component | Status | Max Absolute Error (`float64`) |
 | --- | --- | ---: |
 | Custom Linear Layer | PASSED | `6.91e-11` |
@@ -147,6 +157,8 @@ training step just wrote. Compare the failure and recovery with the published
 - [shakespeare_transformer_report.md](reports/shakespeare_transformer_report.md) — Tiny Shakespeare `TransformerLM` run on `mps` (`val_loss=2.6654`).
 
 ## Testing & CI
+
+With the data module restored:
 
 ```bash
 pytest --cov=src --cov-report=term-missing --cov-fail-under=85
