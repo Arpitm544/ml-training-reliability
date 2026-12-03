@@ -9,7 +9,7 @@ build/
 .pytest_cache/
 .coverage
 htmlcov/
-data/
+/data/
 experiments/*
 !experiments/.gitkeep
 reports/*.pt
